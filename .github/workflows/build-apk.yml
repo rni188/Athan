@@ -1,0 +1,37 @@
+name: Build Athan APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip Athan_Phase1.zip
+          cp -a Athan/. .
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.13-bin.zip
+          unzip -q gradle-8.13-bin.zip -d "$HOME/gradle"
+
+      - name: Build APK
+        run: "$HOME/gradle/gradle-8.13/bin/gradle" assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Athan-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
